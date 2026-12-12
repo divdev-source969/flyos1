@@ -1,0 +1,74 @@
+name: Build FlyOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Treble GSI target variant"
+        required: true
+        default: "treble_a64_bvN"
+      aosp_tag:
+        description: "AOSP manifest tag"
+        required: true
+        default: "android-11.0.0_r48"
+      treble_branch:
+        description: "Treble manifest & patches branch"
+        required: true
+        default: "android-11.0"
+      apply_mods:
+        description: "Run FlyOS customisations (scripts/flyos.sh)"
+        required: true
+        default: "true"
+      runner:
+        description: "Runner label (e.g. ubuntu-22.04 or self-hosted)"
+        required: true
+        default: "ubuntu-22.04"
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - name: Checkout FlyOS build repo
+        uses: actions/checkout@v4
+        with:
+          path: flyos-repo
+
+      - name: Install build tools & dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git curl jq zip unzip xz-utils p7zip-full ccache python3 python3-pip \
+            bc bison build-essential flex g++-multilib gcc-multilib libncurses5-dev \
+            libssl-dev libelf-dev libxml2-utils lzop pngcrush rsync schedtool \
+            squashfs-tools xsltproc zlib1g-dev repo
+          if command -v gh >/dev/null 2>&1; then
+            echo "gh CLI ready"
+          fi
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: flyos-ccache-${{ inputs.variant }}-${{ inputs.aosp_tag }}
+          restore-keys: |
+            flyos-ccache-${{ inputs.variant }}-
+            flyos-ccache-
+
+      - name: Run GSI build script
+        env:
+          WORK: ${{ github.workspace }}/gsi
+          VARIANT: ${{ inputs.variant }}
+          AOSP_TAG: ${{ inputs.aosp_tag }}
+          TREBLE_BRANCH: ${{ inputs.treble_branch }}
+          APPLY_MODS: ${{ inputs.apply_mods }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x flyos-repo/scripts/*.sh
+          bash flyos-repo/scripts/build.sh
+
+      - name: Upload FlyOS image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlyOS-${{ inputs.variant }}
+          path: gsi/release/FlyOS-*.img.xz
+          if-no-files-found: error
