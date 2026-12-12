@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Big lockscreen clock -->
+    <dimen name="widget_big_font_size">120dp</dimen>
+    <!-- iOS 16 / XOS 14 rounded QS corners -->
+    <dimen name="qs_corner_radius">28dp</dimen>
+</resources>

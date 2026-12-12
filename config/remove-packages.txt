@@ -1,0 +1,7 @@
+# Pure removals (no replacement). One module per line.
+# Replacements (Gallery2, DeskClock, calculator, Camera2) are handled by flyos/Android.mk.
+# If the build says a module is missing/required, delete that line.
+Music
+Email
+Calendar
+QuickSearchBox

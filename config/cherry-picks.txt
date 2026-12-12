@@ -1,0 +1,9 @@
+# Reuse commits from existing ROM trees. Format (pipe separated):
+#   target_dir|git_url|full_commit_sha
+# Example (fill in real values):
+#   frameworks/base|https://github.com/SomeROM/android_frameworks_base|0123456789abcdef0123456789abcdef01234567
+# Applied in order after the treble patches. Set STRICT=true in the workflow env to fail on conflict.
+#
+# Find them by searching ROM repos (crDroid, Evolution X, Project Elixir, ArrowOS, LineageOS forks)
+# for commits like "SystemUI: fake blur", "keyguard: big clock", "QS: material 3 / ios style tiles".
+# Prefer commits from their Android 11 branches.
